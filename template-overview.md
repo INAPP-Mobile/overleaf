@@ -23,7 +23,7 @@ First run: read `ADMIN_PASSWORD` from the overleaf service's Variables tab, open
 
 - **No SaaS limits** — no compile timeouts, project caps, or per-seat pricing; your papers and theses stay on your infrastructure.
 - **Authenticated companions** — MongoDB root auth and Redis password auth, not the no-auth defaults of a stock compose deploy.
-- **Railway-native wiring** — honors the injected `$PORT`, derives the site URL from your Railway domain for correct invite links and secure cookies, and seeds the admin so `/launchpad` cannot be claimed by a stranger.
+- **Railway-native wiring** — domain target port pinned to nginx's fixed 80 (the injected 8080 is taken by the internal compile-output nginx), site URL derived from your Railway domain for correct invite links and secure cookies, and a seeded admin so `/launchpad` cannot be claimed by a stranger.
 - **Pinned and verified** — digest-pinned images, e2e-tested on the real one-click path (login, create project, compile LaTeX to PDF, persistence across redeploy).
 
 ## Common Use Cases
@@ -38,7 +38,7 @@ First run: read `ADMIN_PASSWORD` from the overleaf service's Variables tab, open
 | --- | --- |
 | Runtime | Overleaf CE 6.4.2 (Node.js + nginx + TeX Live) + MongoDB 8.0 + Redis 7.4 |
 | Plan | Hobby or above; ~2 GB RAM for the overleaf service, compiles are CPU-heavy |
-| Port | Railway's injected `$PORT`, mapped into nginx by the entrypoint |
+| Port | nginx fixed 80; template domain target port pinned to 80 |
 | Persistence | overleaf volume (project files/history); mongo volume (metadata); redis volume (AOF) |
 | Healthcheck | `GET /login` (unauthenticated 200) |
 | Upstream | `overleaf/overleaf` Community Edition, AGPL-3.0 |

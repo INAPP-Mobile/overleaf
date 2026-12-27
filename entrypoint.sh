@@ -9,9 +9,14 @@
 # 2. Derive OVERLEAF_SITE_URL from the live Railway public
 #    domain unless the deployer set it explicitly (custom
 #    domain), so invite links point at the real https origin.
-# 3. Rewrite nginx's fixed `listen 80` to Railway's injected
-#    $PORT and mark forwarded proto https (Railway's edge
-#    terminates TLS; nginx itself sees plain http).
+# 3. Mark forwarded proto https (Railway's edge terminates
+#    TLS; nginx itself sees plain http). Nginx stays on its
+#    fixed port 80 and the Railway domain's target port is
+#    pinned to 80: Railway injects PORT=8080, but 8080 is
+#    already taken inside this image by the clsi output
+#    nginx, so moving the web nginx there makes it lose the
+#    default-server slot and every request 404s from
+#    clsi-nginx (proven on e2e).
 # 4. Seed the first admin in the background (no-op once one
 #    exists), then hand over to upstream's phusion my_init,
 #    which starts nginx + all Overleaf runit services.
@@ -27,10 +32,8 @@ if [ -z "${OVERLEAF_SITE_URL:-}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
   export OVERLEAF_SITE_URL="https://${RAILWAY_PUBLIC_DOMAIN}"
 fi
 
-PORT="${PORT:-80}"
 NGINX_CONF=/etc/nginx/sites-enabled/overleaf.conf
 if [ -f "$NGINX_CONF" ]; then
-  sed -i -E "s/listen[[:space:]]+80;/listen ${PORT};/" "$NGINX_CONF"
   sed -i 's/proxy_set_header X-Forwarded-Proto $scheme;/proxy_set_header X-Forwarded-Proto https;/' "$NGINX_CONF"
 fi
 

@@ -26,7 +26,7 @@ Invite collaborators from a project's Share menu. Without SMTP configured (see C
 
 - **Zero-field deploy** — admin password, invite-token secret, MongoDB and Redis passwords are all generated; companion wiring is automatic over private networking.
 - **Authenticated companions** — MongoDB root auth and Redis `requirepass`, unlike the no-auth defaults in upstream's compose file.
-- **Honors Railway's `$PORT`** — the entrypoint rewrites upstream nginx's fixed port 80 to the injected port, and derives `OVERLEAF_SITE_URL` from your Railway domain so invite links and secure cookies use the right https origin.
+- **Railway-native wiring** — domain target port pinned to nginx's fixed 80 (Railway's injected 8080 is taken by the internal compile-output nginx), and `OVERLEAF_SITE_URL` derived from your Railway domain so invite links and secure cookies use the right https origin.
 - **Pinned by digest** — every image is digest-pinned (Overleaf 6.4.2, MongoDB 8.0.40, Redis 7.4.12); upgrades are deliberate, not surprise `:latest` pulls.
 - **E2E-verified** — login, project creation, LaTeX compile to PDF, and persistence across redeploy are tested on both the repo path and the one-click template path before publishing.
 
@@ -62,7 +62,7 @@ Baked into the image (not form fields): `ENABLED_LINKED_FILE_TYPES`, `ENABLE_CON
 | --- | --- |
 | Runtime | Overleaf CE 6.4.2 (Node.js services + nginx + TeX Live) + MongoDB 8.0 + Redis 7.4 |
 | Plan | Hobby or above; give the overleaf service ~2 GB RAM — compiles are CPU-heavy |
-| Port | Railway's injected `$PORT`; entrypoint rewrites nginx to bind it |
+| Port | nginx fixed 80; template domain target port pinned to 80 |
 | Persistence | overleaf volume `/var/lib/overleaf` (project files, compiles, history); mongo volume `/data/db`; redis volume `/data` (AOF) |
 | Healthcheck | `GET /login` (unauthenticated 200) |
 | Upstream | `overleaf/overleaf` Community Edition, AGPL-3.0 |

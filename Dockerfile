@@ -11,12 +11,13 @@
 # (proven 2026-11-05, TimeTagger).
 #
 # Why this wrapper exists:
-# - Upstream nginx listens on a fixed port 80 and never reads
-#   Railway's injected $PORT. The entrypoint rewrites the nginx
-#   `listen` directive to $PORT before handing over to
-#   upstream's phusion my_init, so the public domain and the
-#   healthcheck probe the port the app actually binds. Never
-#   hardcode PORT here.
+# - Upstream nginx listens on a fixed port 80. Railway injects
+#   PORT=8080, but 8080 is taken inside this image by the clsi
+#   output nginx — moving the web nginx there loses the
+#   default-server slot and the edge 404s from clsi-nginx
+#   (proven on e2e). The template domain's target port is
+#   pinned to 80 instead, and the healthcheck probes /login
+#   on that port.
 # - MongoDB and Redis run as companion services (see mongo/ and
 #   redis/). The entrypoint composes OVERLEAF_MONGO_URL /
 #   MONGO_URL and the Redis host/password pairs in shell from
