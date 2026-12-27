@@ -71,5 +71,4 @@ if [ -n "${ADMIN_PASSWORD:-}" ]; then
   (node /railway-seed-admin.mjs 2>&1 | sed 's/^/[seed-admin] /') &
 fi
 
-echo "entrypoint: ADMIN_PASSWORD sha256=$(printf %s "${ADMIN_PASSWORD:-}" | sha256sum | cut -c1-8) len=${#ADMIN_PASSWORD}"
 exec "$@"
