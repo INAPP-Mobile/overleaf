@@ -26,6 +26,7 @@ ENV MONGO_INITDB_ROOT_USERNAME=overleaf \
     MONGO_INITDB_DATABASE=sharelatex
 
 COPY init-replica-set.js /docker-entrypoint-initdb.d/init-replica-set.js
+COPY --chmod=755 entrypoint.sh /railway-entrypoint.sh
 
 EXPOSE 27017
-CMD ["mongod", "--replSet", "overleaf", "--bind_ip_all"]
+ENTRYPOINT ["/railway-entrypoint.sh"]
