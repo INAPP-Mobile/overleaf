@@ -42,9 +42,13 @@ chown mongodb:mongodb "$KEYFILE" 2>/dev/null || true
           } catch (e) {
             const host = process.env.RAILWAY_PRIVATE_DOMAIN || "mongo";
             print("initiating replica set overleaf, member " + host + ":27017");
-            rs.initiate({ _id: "overleaf", members: [{ _id: 0, host: host + ":27017" }] });
+            try {
+              printjson(rs.initiate({ _id: "overleaf", members: [{ _id: 0, host: host + ":27017" }] }));
+            } catch (e2) {
+              print("initiate failed: " + e2);
+            }
             quit(2);
-          }' 2>/dev/null; then
+          }'; then
       echo "[replica-init] primary ready"
       exit 0
     fi
