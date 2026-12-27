@@ -1,0 +1,37 @@
+{
+  "ADMIN_PASSWORD": {
+    "defaultValue": "${{secret(24)}}",
+    "description": "Password for the seeded admin account admin@overleaf.local. Generated at deploy \u2014 read it from the overleaf service Variables tab and log in, then change the admin email/password in Account Settings.",
+    "isOptional": false
+  },
+  "MONGO_HOST": {
+    "defaultValue": "${{mongo.RAILWAY_PRIVATE_DOMAIN}}",
+    "description": "MongoDB host. Auto-wired over the private network.",
+    "isOptional": false
+  },
+  "MONGO_PASSWORD": {
+    "defaultValue": "${{mongo.MONGO_INITDB_ROOT_PASSWORD}}",
+    "description": "MongoDB root password. Auto-wired from the companion service.",
+    "isOptional": false
+  },
+  "OVERLEAF_INVITE_TOKEN_SECRET": {
+    "defaultValue": "${{secret(48)}}",
+    "description": "Signs project invite tokens. Generated once at deploy \u2014 changing it invalidates outstanding invites.",
+    "isOptional": false
+  },
+  "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+    "defaultValue": "1800",
+    "description": "Healthcheck timeout in seconds. First boot starts ~10 services plus Mongo replica-set initiation, so keep 1800 or the first deployment can fail its healthcheck.",
+    "isOptional": false
+  },
+  "REDIS_HOST": {
+    "defaultValue": "${{redis.RAILWAY_PRIVATE_DOMAIN}}",
+    "description": "Redis host. Auto-wired over the private network.",
+    "isOptional": false
+  },
+  "REDIS_PASSWORD": {
+    "defaultValue": "${{redis.REDIS_PASSWORD}}",
+    "description": "Redis password. Auto-wired from the companion service.",
+    "isOptional": false
+  }
+}
