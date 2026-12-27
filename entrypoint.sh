@@ -32,6 +32,13 @@ if [ -z "${OVERLEAF_SITE_URL:-}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then
   export OVERLEAF_SITE_URL="https://${RAILWAY_PUBLIC_DOMAIN}"
 fi
 
+# Railway injects PORT=8080; several upstream services read a
+# generic PORT and history-v1 then tries to listen on 8080,
+# clashing with clsi-nginx and crash-looping (project creation
+# 500s, proven on e2e). Nginx is fixed on 80 with the domain
+# target port pinned there, so PORT must not leak into my_init.
+unset PORT
+
 NGINX_CONF=/etc/nginx/sites-enabled/overleaf.conf
 if [ -f "$NGINX_CONF" ]; then
   sed -i 's/proxy_set_header X-Forwarded-Proto $scheme;/proxy_set_header X-Forwarded-Proto https;/' "$NGINX_CONF"
