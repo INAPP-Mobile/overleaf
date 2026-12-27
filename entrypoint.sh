@@ -40,8 +40,20 @@ fi
 unset PORT
 
 NGINX_CONF=/etc/nginx/sites-enabled/overleaf.conf
+CLSI_NGINX_CONF=/etc/nginx/sites-enabled/clsi-nginx.conf
 if [ -f "$NGINX_CONF" ]; then
   sed -i 's/proxy_set_header X-Forwarded-Proto $scheme;/proxy_set_header X-Forwarded-Proto https;/' "$NGINX_CONF"
+  # Railway's healthcheck probe targets the injected PORT
+  # (8080), where upstream's clsi output nginx is the default
+  # server and 404s /login — the deployment never goes healthy
+  # (proven on template-path e2e). Move clsi-nginx to 8081
+  # (overleaf.conf proxy_pass updated to match) and let the web
+  # nginx answer 8080 as default_server alongside its fixed 80.
+  # All seds are idempotent across container restarts.
+  [ -f "$CLSI_NGINX_CONF" ] && sed -i 's/listen 8080;/listen 8081;/' "$CLSI_NGINX_CONF"
+  sed -i 's|proxy_pass http://127.0.0.1:8080;|proxy_pass http://127.0.0.1:8081;|g' "$NGINX_CONF"
+  grep -q '8080 default_server' "$NGINX_CONF" || \
+    sed -i -E 's/listen[[:space:]]+80;/listen 80;\n\tlisten 8080 default_server;/' "$NGINX_CONF"
 fi
 
 # Wait for the companions to accept TCP before my_init runs its
