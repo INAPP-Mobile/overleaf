@@ -71,4 +71,11 @@ if [ -n "${ADMIN_PASSWORD:-}" ]; then
   (node /railway-seed-admin.mjs 2>&1 | sed 's/^/[seed-admin] /') &
 fi
 
+# Upstream runit services log to /var/log/overleaf/*.log, which
+# Railway cannot see. Tail them to stdout so deployment logs
+# show web/clsi/history errors instead of silence.
+mkdir -p /var/log/overleaf
+touch /var/log/overleaf/web.log /var/log/overleaf/clsi.log /var/log/overleaf/history-v1.log
+tail -n 0 -F /var/log/overleaf/web.log /var/log/overleaf/clsi.log /var/log/overleaf/history-v1.log 2>/dev/null &
+
 exec "$@"
