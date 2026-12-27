@@ -48,7 +48,8 @@ if [ -f "$NGINX_CONF" ]; then
   # otherwise clsi-nginx, which 404s /login and the deployment
   # never goes healthy (proven on source-project e2e). Requests
   # with Host clsi-nginx still route to the clsi server block.
-  sed -i -E 's/listen[[:space:]]+80;/listen 80;\n\tlisten 8080 default_server;/' "$NGINX_CONF"
+  grep -q '8080 default_server' "$NGINX_CONF" || \
+    sed -i -E 's/listen[[:space:]]+80;/listen 80;\n\tlisten 8080 default_server;/' "$NGINX_CONF"
 fi
 
 # Wait for the companions to accept TCP before my_init runs its
