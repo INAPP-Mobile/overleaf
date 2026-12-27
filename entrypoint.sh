@@ -42,15 +42,24 @@ fi
 # and on a simultaneous first install private DNS + Mongo
 # replica-set initiation lag behind this container).
 wait_for() {
+  # Node net-connect with a hard per-attempt timeout: bash
+  # /dev/tcp can hang for minutes on a single attempt against
+  # Railway's IPv6 private DNS (proven on e2e).
   local host="$1" port="$2" deadline=$((SECONDS + 280))
-  while ! (exec 3<>"/dev/tcp/${host}/${port}") 2>/dev/null; do
+  while ! node -e '
+    const net = require("net");
+    const s = net.connect({ host: process.argv[1], port: +process.argv[2] });
+    s.setTimeout(3000);
+    s.on("connect", () => { s.end(); process.exit(0); });
+    s.on("timeout", () => process.exit(1));
+    s.on("error", () => process.exit(1));
+  ' "$host" "$port" 2>/dev/null; do
     if [ "$SECONDS" -ge "$deadline" ]; then
       echo "entrypoint: ${host}:${port} still unreachable after 280s, continuing anyway"
       return
     fi
     sleep 2
   done
-  exec 3>&- 3<&-
   echo "entrypoint: ${host}:${port} reachable"
 }
 wait_for "${MONGO_HOST:-mongo}" 27017

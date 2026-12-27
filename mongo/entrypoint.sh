@@ -53,4 +53,6 @@ chown mongodb:mongodb "$KEYFILE" 2>/dev/null || true
   echo "[replica-init] gave up after 10 minutes"
 ) &
 
-exec docker-entrypoint.sh mongod --replSet overleaf --bind_ip_all --keyFile "$KEYFILE"
+# --ipv6: Railway private networking is IPv6; without it mongod
+# listens on 0.0.0.0 only and companion connects hang (e2e).
+exec docker-entrypoint.sh mongod --replSet overleaf --bind_ip_all --ipv6 --keyFile "$KEYFILE"
