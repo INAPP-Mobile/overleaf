@@ -1,6 +1,6 @@
 # Overleaf
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/overleaf?utm_campaign=overleaf)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/overleaf-1?utm_campaign=overleaf)
 
 ![Overleaf editor](assets/screenshot.png)
 *Screenshot: upstream Overleaf Community Edition (overleaf/overleaf, AGPL-3.0).*

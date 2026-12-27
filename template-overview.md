@@ -1,6 +1,6 @@
 # Deploy and Host
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/overleaf?utm_campaign=overleaf)
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/overleaf-1?utm_campaign=overleaf)
 
 ![Overleaf editor](https://raw.githubusercontent.com/INAPP-Mobile/overleaf/main/assets/screenshot.png)
 
